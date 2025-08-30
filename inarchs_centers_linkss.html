@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inarch Center Links</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('https://source.unsplash.com/1600x900/?architecture') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      padding: 0;
+    }
+    .overlay {
+      background-color: rgba(255, 255, 255, 0.9);
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .admin-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 8px 16px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .admin-btn:hover { background: #0056b3 }
+    .container {
+      max-width: 800px;
+      margin: 60px auto 40px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { text-align: center; color: #333; margin-bottom: 20px }
+    .hidden { display: none }
+    .form-group { margin-bottom: 15px }
+    label { display: block; margin-bottom: 5px; font-weight: bold; color: #555 }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    .btn-primary { background: #007bff; color: #fff }
+    .btn-primary:hover { background: #0056b3 }
+    .btn-success { background: #28a745; color: #fff }
+    .btn-success:hover { background: #218838 }
+    .btn-danger { background: #dc3545; color: #fff }
+    .btn-danger:hover { background: #c82333 }
+    .links-container { margin-top: 20px }
+    .link-button {
+      display: inline-block;
+      margin: 5px;
+      padding: 12px 20px;
+      background: #28a745;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+    .link-button:hover { background: #218838 }
+    .button-container { display: flex; align-items: center; margin-bottom: 10px }
+    .delete-btn { margin-left: 10px; padding: 4px 8px; font-size: 12px }
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center; justify-content: center;
+      z-index: 1000;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .modal h2 { margin-top: 0; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <button class="admin-btn" onclick="showModal()">Admin Login</button>
+    <div class="container" id="mainSection">
+      <h1>Inarch Center Links</h1>
+
+      <div id="addSection" class="hidden">
+        <div class="form-group">
+          <label for="buttonText">Button Text:</label>
+          <input type="text" id="buttonText" placeholder="Enter button text">
+        </div>
+        <div class="form-group">
+          <label for="buttonUrl">URL:</label>
+          <input type="url" id="buttonUrl" placeholder="https://example.com">
+        </div>
+        <button class="btn-success" onclick="addButton()">Add Button</button>
+        <button class="btn-primary" onclick="logout()">Logout</button>
+        <hr>
+      </div>
+
+      <div class="links-container">
+        <h3>Your Links</h3>
+        <div id="buttonsContainer">
+          <p>No links added yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-overlay" id="adminModal" onclick="hideModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2>Admin Verification</h2>
+      <div class="form-group">
+        <label for="codeInput">Enter 6-digit code:</label>
+        <input type="text" id="codeInput" placeholder="6 Digit Code" maxlength="6">
+      </div>
+      <button class="btn-primary" onclick="checkCode()">Verify</button>
+    </div>
+  </div>
+
+  <script>
+    const ACCESS_CODE = '387700';
+    let isVerified = false;
+    let buttons = [];
+
+    window.onload = loadButtons;
+
+    function showModal() {
+      document.getElementById('adminModal').classList.add('active');
+    }
+    function hideModal() {
+      document.getElementById('adminModal').classList.remove('active');
+      document.getElementById('codeInput').value = '';
+    }
+
+    function checkCode() {
+      const code = document.getElementById('codeInput').value.trim();
+      if (code === ACCESS_CODE) {
+        isVerified = true;
+        document.getElementById('addSection').classList.remove('hidden');
+        hideModal();
+        refreshButtons();
+      } else {
+        alert('Incorrect code.');
+      }
+    }
+
+    function logout() {
+      isVerified = false;
+      document.getElementById('addSection').classList.add('hidden');
+      refreshButtons();
+    }
+
+    function addButton() {
+      const text = document.getElementById('buttonText').value.trim();
+      const url = document.getElementById('buttonUrl').value.trim();
+      if (!text || !url) { alert('Both fields are required.'); return; }
+      try { new URL(url); } catch { alert('Invalid URL.'); return; }
+      buttons.push({ id:Date.now(), text, url });
+      saveButtons(); refreshButtons();
+      document.getElementById('buttonText').value = '';
+      document.getElementById('buttonUrl').value = '';
+    }
+
+    function deleteButton(id) {
+      if (!isVerified) { alert('Admin login required.'); return; }
+      if (!confirm('Delete this link?')) return;
+      buttons = buttons.filter(b => b.id !== id);
+      saveButtons(); refreshButtons();
+    }
+
+    function refreshButtons() {
+      const container = document.getElementById('buttonsContainer');
+      if (buttons.length === 0) {
+        container.innerHTML = '<p>No links added yet.</p>';
+        return;
+      }
+      container.innerHTML = buttons.map(b =>
+        `<div class="button-container">
+          <a href="${b.url}" target="_blank" class="link-button">${b.text}</a>
+          ${isVerified ? `<button class="btn-danger delete-btn" onclick="deleteButton(${b.id})">Delete</button>` : ''}
+        </div>`
+      ).join('');
+    }
+
+    function saveButtons() {
+      localStorage.setItem('inarchLinks', JSON.stringify(buttons));
+    }
+
+    function loadButtons() {
+      const saved = localStorage.getItem('inarchLinks');
+      if (saved) buttons = JSON.parse(saved);
+      refreshButtons();
+    }
+  </script>
+</body>
+</html>
